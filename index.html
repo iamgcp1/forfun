@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LINE 會員儲值系統</title>
+    <style>
+        :root {
+            --line-green: #06C755;
+            --line-dark-green: #05a045;
+            --gray-bg: #f0f2f5;
+            --white: #ffffff;
+            --text-main: #333333;
+            --text-secondary: #666666;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --danger: #ff4d4f;
+            --border: #e1e4e8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--gray-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 導航列 */
+        header {
+            background-color: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--line-green);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+            fill: currentColor;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+
+        .user-info:hover {
+            background-color: #f5f5f5;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--line-green);
+        }
+
+        /* 主要內容區 */
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--line-green);
+            padding-left: 10px;
+        }
+
+        /* 登入頁面 */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .app-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .login-btn {
+            background-color: var(--line-green);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            margin-top: 30px;
+            box-shadow: 0 4px 6px rgba(6, 199, 85, 0.25);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .login-btn:hover {
+            background-color: var(--line-dark-green);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(6, 199, 85, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        /* 註冊表單 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--line-green);
+            box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: var(--line-green);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--line-dark-green);
+        }
+
+        /* 儀表板 Grid 佈局 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* 餘額卡片 */
+        .balance-card {
+            background: linear-gradient(135deg, var(--line-green) 0%, var(--line-dark-green) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(6, 199, 85, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .balance-label {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 5px 0;
+            line-height: 1;
+        }
+
+        .currency {
+            font-size: 1.5rem;
+            vertical-align: super;
+            margin-right: 2px;
+        }
+
+        .member-id {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 10px;
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        /* 儲值選項 */
+        .amount-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .amount-option {
+            border: 2px solid #eee;
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            user-select: none;
+        }
+
+        .amount-option:hover {
+            border-color: #bdfcc4;
+            background-color: #f9fff9;
+        }
+
+        .amount-option.selected {
+            border-color: var(--line-green);
+            background-color: #f0fff4;
+            color: var(--line-dark-green);
+            font-weight: bold;
+        }
+
+        .amount-option .price {
+            font-size: 1.1rem;
+            display: block;
+        }
+
+        .amount-option .bonus {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .amount-option.selected .bonus {
+            color: var(--line-green);
+        }
+
+        /* 歷史紀錄表格 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .history-table th, .history-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            background-color: #fafafa;
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background-color: #e6fffa;
+            color: var(--line-green);
+        }
+
+        /* 載入動畫 */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(2px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .loader-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--line-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast 通知 */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid var(--line-green);
+            animation: slideIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            min-width: 280px;
+            max-width: 90vw;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* 模擬 LINE 授權 Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .line-consent-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .line-logo-large {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 1rem;
+            fill: var(--line-green);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .btn-modal {
+            padding: 12px;
+            flex: 1;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: opacity 0.2s;
+        }
+
+        .btn-modal:hover {
+            opacity: 0.8;
+        }
+
+        .btn-cancel {
+            background: #eee;
+            color: #666;
+        }
+
+        .btn-confirm {
+            background: var(--line-green);
+            color: white;
+        }
+
+        /* 隱藏類別 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.8rem;
+            margin-top: auto;
+        }
+
+        /* RWD 調整 */
+        @media (max-width: 600px) {
+            header { padding: 1rem; }
+            .amount-options { grid-template-columns: 1fr 1fr; }
+            .balance-amount { font-size: 2.5rem; }
+            main { padding: 1rem; }
+            .card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 載入動畫 -->
+    <div class="loader-overlay" id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 模擬 LINE 授權 Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal line-consent-screen">
+            <svg class="line-logo-large" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24.0002 3C13.5068 3 5 9.268 5 17.0002C5 21.7768 7.963 26.0802 12.606 28.8002L10.554 35.5842C10.394 36.1062 10.9902 36.5162 11.4322 36.2302L19.5382 30.9562C20.9942 31.2002 22.4802 31.3322 24.0002 31.3322C34.4934 31.3322 43.0002 25.0642 43.0002 17.3322C43.0002 9.6002 34.4934 3 24.0002 3Z"/>
+            </svg>
+            <h3>應用程式請求授權</h3>
+            <p style="margin-top: 10px; color: #666; font-size: 0.9rem;">
+                <strong>MyWallet 儲值網站</strong> 想要存取您的 LINE 帳號資料。
+            </p>
+            <div style="margin-top: 20px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 8px; font-size: 0.85rem; width: 100%; border: 1px solid #eee;">
+                <p style="margin-bottom: 8px;">這個應用程式將會存取：</p>
+                <ul style="margin-left: 20px; line-height: 1.6;">
+                    <li>電子郵件地址</li>
+                    <li>個人資料 (名稱、大頭貼)</li>
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-modal btn-cancel" onclick="closeAuthModal(false)">取消</button>
+                <button class="btn-modal btn-confirm" onclick="closeAuthModal(true)">授權登入</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo" onclick="resetApp()">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24.0002 3C13.5068 3 5 9.268 5 17.0002C5 21.7768 7.963 26.0802 12.606 28.8002L10.554 35.5842C10.394 36.1062 10.9902 36.5162 11.4322 36.2302L19.5382 30.9562C20.9942 31.2002 22.4802 31.3322 24.0002 31.3322C34.4934 31.3322 43.0002 25.0642 43.0002 17.3322C43.0002 9.6002 34.4934 3 24.0002 3Z"/>
+            </svg>
+            MyWallet
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+            <div class="user-info" onclick="logout()">
+                <span id="headerUserName" style="font-weight: 500;">User</span>
+                <img src="" alt="Avatar" class="user-avatar" id="headerUserAvatar">
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. 登入畫面 -->
+        <section id="loginView" class="login-container card">
+            <img src="https://picsum.photos/seed/finance/100/100" class="app-icon" alt="App Icon">
+            <h1>歡迎使用 MyWallet</h1>
+            <p style="color: var(--text-secondary); margin-top: 10px;">安全、快速的 LINE 點數儲值服務</p>
+            <p style="font-size: 0.9rem; color: #888; margin-top: 40px;">請先登入以使用完整功能</p>
+            <button class="login-btn" onclick="initiateLineLogin()">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24.0002 3C13.5068 3 5 9.268 5 17.0002C5 21.7768 7.963 26.0802 12.606 28.8002L10.554 35.5842C10.394 36.1062 10.9902 36.5162 11.4322 36.2302L19.5382 30.9562C20.9942 31.2002 22.4802 31.3322 24.0002 31.3322C34.4934 31.3322 43.0002 25.0642 43.0002 17.3322C43.0002 9.6002 34.4934 3 24.0002 3Z"/>
+                </svg>
+                LINE 快速登入
+            </button>
+        </section>
+
+        <!-- 2. 註冊/綁定畫面 -->
+        <section id="registerView" class="card hidden">
+            <h2>完成會員註冊</h2>
+            <div style="text-align: center; margin-bottom: 25px;">
+                <img id="regAvatar" src="" class="user-avatar" style="width: 80px; height: 80px; margin-bottom: 10px;">
+                <p id="regDisplayName" style="font-weight: bold; color: var(--line-green); font-size: 1.1rem;"></p>
+                <p style="color: #888; font-size: 0.9rem;">我們需要一些額外資訊以開通您的帳戶</p>
+            </div>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="regEmail">電子郵件 (用於帳號驗證)</label>
+                    <input type="email" id="regEmail" class="form-control" placeholder="name@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">手機號碼</label>
+                    <input type="tel" id="regPhone" class="form-control" placeholder="0912-345-678" pattern="[0-9\-]*" required>
+                </div>
+                <button type="submit" class="submit-btn">確認註冊並領取新戶禮</button>
+            </form>
+        </section>
+
+        <!-- 3. 儀表板畫面 -->
+        <section id="dashboardView" class="hidden">
+            <div class="dashboard-grid">
+                <!-- 餘額卡片 -->
+                <div class="balance-card">
+                    <div class="balance-label">目前餘額</div>
+                    <div class="balance-amount">
+                        <span class="currency">$</span><span id="currentBalance">0</span>
+                    </div>
+                    <span class="member-id">ID: <span id="memberId">---</span></span>
+                </div>
+
+                <!-- 儲值區塊 -->
+                <div class="card">
+                    <h2>線上儲值</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 0.9rem;">
+                        選擇儲值金額，系統將透過模擬付款處理。選擇高額方案可獲得贈點！
+                    </p>
+                    
+                    <div class="amount-options" id="amountOptions">
+                        <div class="amount-option" onclick="selectAmount(100, this)">
+                            <span class="price">$100</span>
+                            <span class="bonus">一般</span>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(500, this)">
+                            <span class="price">$500</span>
+                            <span class="bonus">一般</span>
+                        </div>
+                        <div class="amount-option selected" onclick="selectAmount(1000, this)">
+                            <span class="price">$1,000</span>
+                            <span class="bonus" style="color: var(--line-green);">贈送 $50</span>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(3000, this)">
+                            <span class="price">$3,000</span>
+                            <span class="bonus" style="color: var(--line-green);">贈送 $300</span>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(5000, this)">
+                            <span class="price">$5,000</span>
+                            <span class="bonus" style="color: var(--line-green);">贈送 $600</span>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(10000, this)">
+                            <span class="price">$10,000</span>
+                            <span class="bonus" style="color: var(--line-green);">贈送 $1,500</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>自訂金額</label>
+                        <input type="number" id="customAmount" class="form-control" placeholder="輸入金額 (最低100)" min="100" oninput="clearOptionSelection()">
+                    </div>
+
+                    <button class="submit-btn" onclick="processDeposit()">前往付款</button>
+                </div>
+            </div>
+
+            <!-- 交易紀錄 -->
+            <div class="card">
+                <h2>最近交易紀錄</h2>
+                <div class="table-container">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>時間</th>
+                                <th>項目類型</th>
+                                <th>金額變動</th>
+                                <th>狀態</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- JS 渲染內容 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyHistoryMsg" style="text-align: center; padding: 20px; color: #999; display: none;">
+                    尚無交易紀錄
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2023 MyWallet Demo. 本系統僅為前端技術展示，不涉及真實金流與個人資料蒐集。
+    </footer>
+
+    <script>
+        // --- 應用程式狀態 ---
+        const appState = {
+            isLoggedIn: false,
+            isRegistered: false,
+            user: {
+                id: null,
+                name: '',
+                avatar: '',
+                email: '',
+                phone: ''
+            },
+            balance: 0,
+            transactions: [],
+            pendingDeposit: 0
+        };
+
+        // --- DOM 元素 ---
+        const views = {
+            login: document.getElementById('loginView'),
+            register: document.getElementById('registerView'),
+            dashboard: document.getElementById('dashboardView')
+        };
+        const loader = document.getElementById('loader');
+        const authModal = document.getElementById('authModal');
+
+        // --- 視圖切換邏輯 ---
+        function switchView(viewName) {
+            // 滾動到頂部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // 隱藏所有視圖
+            Object.values(views).forEach(el => el.classList.add('hidden'));
+            // 顯示目標視圖
+            views[viewName].classList.remove('hidden');
+        }
+
+        function toggleLoader(show) {
+            if (show) loader.classList.add('active');
+            else loader.classList.remove('active');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            // 圖示 SVG
+            let iconSvg = '';
+            if (type === 'success') {
+                iconSvg = '<svg width="20" height="20" fill="#06C755" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>';
+            } else {
+                iconSvg = '<svg width="20" height="20" fill="#ff4d4f" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>';
+            }
+            
+            toast.innerHTML = `${iconSvg}<span>${message}</span>`;
+            container.appendChild(toast);
+
+            // 3秒後移除
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 1. 登入流程 (模擬 LINE Login) ---
+        function initiateLineLogin() {
+            // 顯示模擬的 LINE 授權視窗
+            authModal.classList.add('active');
+        }
+
+        function closeAuthModal(approved) {
+            authModal.classList.remove('active');
+            if (!approved) return;
+
+            toggleLoader(true);
+            
+            // 模擬 API 請求延遲
+            setTimeout(() => {
+                // 模擬從 LINE 拿到資料
+                const mockLineData = {
+                    userId: 'U' + Math.floor(Math.random() * 1000000000),
+                    displayName: 'LINE 使用者',
+                    pictureUrl: `https://picsum.photos/seed/${Math.random()}/100/100` // 隨機頭像
+                };
+
+                appState.user.id = mockLineData.userId;
+                appState.user.name = mockLineData.displayName;
+                appState.user.avatar = mockLineData.pictureUrl;
+
+                // 檢查是否為新會員 (這裡隨機模擬：50% 機率是舊會員，便於展示兩種流程)
+                // 如果你想強制測試註冊流程，改為 const isExistingUser = false;
+                const isExistingUser = Math.random() > 0.5;
+
+                if (isExistingUser) {
+                    // 舊會員，載入資料
+                    appState.isRegistered = true;
+                    appState.balance = Math.floor(Math.random() * 2000); // 模擬舊餘額
+                    
+                    // 模擬一些舊紀錄
+                    addTransaction('上次登入餘額同步', appState.balance, 'success');
+                    
+                    completeLogin();
+                    showToast(`歡迎回來，${appState.user.name}！`);
+                } else {
+                    // 新會員，進註冊頁
+                    setupRegisterView();
+                    toggleLoader(false);
+                    switchView('register');
+                    showToast('偵測到新帳號，請完成註冊');
+                }
+            }, 1500);
+        }
+
+        function setupRegisterView() {
+            document.getElementById('regAvatar').src = appState.user.avatar;
+            document.getElementById('regDisplayName').innerText = `嗨，${appState.user.name}`;
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPhone').value = '';
+        }
+
+        // --- 2. 註冊流程 ---
+        function handleRegister(e) {
+            e.preventDefault();
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+
+            if (!email || !phone) {
+                showToast('請填寫完整資訊', 'error');
+                return;
+            }
+
+            toggleLoader(true);
+            
+            // 模擬後端註冊 API
+            setTimeout(() => {
+                appState.user.email = email;
+                appState.user.phone = phone;
+                appState.isRegistered = true;
+                appState.balance = 0; // 新用戶餘額為 0
+                
+                // 新增一筆註冊贈金紀錄 (假設送100)
+                const bonus = 100;
+                addTransaction('會員註冊贈金', bonus, 'success');
+                appState.balance += bonus;
+
+                completeLogin();
+                showToast('註冊成功！已獲得新戶禮金 $100');
+            }, 1500);
+        }
+
+        function completeLogin() {
+            appState.isLoggedIn = true;
+            toggleLoader(false);
+            updateUserUI();
+            updateDashboard();
+            switchView('dashboard');
+        }
+
+        function logout() {
+            if(confirm('確定要登出系統嗎？')) {
+                // 重置狀態
+                appState.isLoggedIn = false;
+                appState.isRegistered = false;
+                appState.balance = 0;
+                appState.transactions = [];
+                appState.user = { id: null, name: '', avatar: '', email: '', phone: '' };
+                
+                document.getElementById('userMenu').classList.add('hidden');
+                document.getElementById('customAmount').value = '';
+                document.querySelectorAll('.amount-option').forEach(opt => opt.classList.remove('selected'));
+                
+                switchView('login');
+                showToast('已成功登出');
+            }
+        }
+        
+        // 僅用於演示，重置整個APP
+        function resetApp() {
+            if(appState.isLoggedIn) return;
+            location.reload();
+        }
+
+        function updateUserUI() {
+            const menu = document.getElementById('userMenu');
+            menu.classList.remove('hidden');
+            document.getElementById('headerUserName').innerText = appState.user.name;
+            document.getElementById('headerUserAvatar').src = appState.user.avatar;
+            document.getElementById('memberId').innerText = appState.user.id;
+        }
+
+        // --- 3. 儀表板與儲值邏輯 ---
+        function updateDashboard() {
+            // 數字動畫效果
+            const balanceEl = document.getElementById('currentBalance');
+            const currentText = balanceEl.innerText.replace(/,/g, '');
+            const startBalance = parseInt(currentText) || 0;
+            const targetBalance = appState.balance;
+            
+            animateValue(balanceEl, startBalance, targetBalance, 1000);
+            renderHistory();
+        }
+
+        function animateValue(obj, start, end, duration) {
+            if (start === end) return;
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                // 使用 easeOutExpo 緩動函數讓動畫更自然
+                const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                
+                const currentVal = Math.floor(easeProgress * (end - start) + start);
+                obj.innerHTML = currentVal.toLocaleString();
+                
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    obj.innerHTML = end.toLocaleString();
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function selectAmount(amount, el) {
+            document.getElementById('customAmount').value = ''; // 清空自訂
+            document.querySelectorAll('.amount-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            appState.pendingDeposit = amount;
+        }
+
+        function clearOptionSelection() {
+            document.querySelectorAll('.amount-option').forEach(opt => opt.classList.remove('selected'));
+            appState.pendingDeposit = 0;
+        }
+
+        function processDeposit() {
+            let amount = appState.pendingDeposit;
+            const customVal = document.getElementById('customAmount').value;
+
+            if (customVal) {
+                amount = parseInt(customVal);
+            }
+
+            // 驗證
+            if (!amount || isNaN(amount) || amount < 100) {
+                showToast('儲值金額需大於 100 元', 'error');
+                return;
+            }
+
+            if (amount > 50000) {
+                showToast('單次儲值上限為 50,000 元', 'error');
+                return;
+            }
+
+            toggleLoader(true);
+            
+            // 模擬付款 API 流程 (2秒)
+            setTimeout(() => {
+                // 計算贈送邏輯
+                let bonus = 0;
+                if (amount >= 1000 && amount < 3000) bonus = 50;
+                else if (amount >= 3000 && amount < 5000) bonus = 300;
+                else if (amount >= 5000 && amount < 10000) bonus = 600;
+                else if (amount >= 10000) bonus = 1500;
+
+                const total = amount + bonus;
+
+                // 更新狀態
+                appState.balance += total;
+                
+                // 新增交易紀錄
+                addTransaction('信用卡儲值', amount, 'success');
+                if (bonus > 0) {
+                    addTransaction('儲值活動贈點', bonus, 'success');
+                }
+
+                toggleLoader(false);
+                updateDashboard();
+                
+                // 成功訊息
+                let msg = `儲值成功！實收 $${amount.toLocaleString()}`;
+                if (bonus > 0) msg += `，系統贈送 $${bonus}`;
+                showToast(msg);
+
+                // 重置表單
+                document.getElementById('customAmount').value = '';
+                document.querySelectorAll('.amount-option').forEach(opt => opt.classList.remove('selected'));
+                appState.pendingDeposit = 0;
+
+            }, 2000);
+        }
+
+        function addTransaction(type, amount, status) {
+            const now = new Date();
+            const timeStr = `${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getDate().toString().padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+            
+            appState.transactions.unshift({
+                id: Date.now(),
+                time: timeStr,
+                type: type,
+                amount: amount,
+                status: status
+            });
+            
+            // 限制紀錄最多顯示 20 筆
+            if (appState.transactions.length > 20) {
+                appState.transactions.pop();
+            }
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            const emptyMsg = document.getElementById('emptyHistoryMsg');
+            
+            if (appState.transactions.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+            
+            emptyMsg.style.display = 'none';
+            tbody.innerHTML = appState.transactions.map(t => {
+                // 判斷是否為收入項目 (綠色)
+                const isIncome = t.type.includes('贈點') || t.type.includes('禮金');
+                const amountColor = isIncome ? 'var(--line-green)' : 'var(--text-main)';
+                const amountPrefix = isIncome ? '+' : '';
+
+                return `
+                <tr>
+                    <td style="color: #888; font-size: 0.9rem;">${t.time}</td>
+                    <td>${t.type}</td>
+                    <td style="color: ${amountColor}; font-weight: bold;">
+                        ${amountPrefix}$${t.amount.toLocaleString()}
+                    </td>
+                    <td><span class="status-badge status-success">成功</span></td>
+                </tr>
+            `}).join('');
+        }
+
+        // 初始化
+        // console.log("MyWallet App Ready");
+    </script>
+</body>
+</html>
